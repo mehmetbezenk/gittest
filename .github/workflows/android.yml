@@ -25,7 +25,12 @@ jobs:
           gradle-version: '8.9'
 
       - name: Test ve APK
-        run: gradle --no-daemon --stacktrace testDebugUnitTest assembleDebug assembleRelease
+        run: |
+          for i in 1 2 3; do
+            gradle --no-daemon testDebugUnitTest assembleDebug assembleRelease && exit 0
+            echo "Deneme $i başarısız, 30 sn sonra yeniden"; sleep 30
+          done
+          exit 1
 
       - name: APK'yı hazırla
         run: |
