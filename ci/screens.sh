@@ -113,7 +113,26 @@ sleep 2
 next_page; shot home_p2_tomorrow
 adb shell date
 
-# 6) Kayıtlar
+# 6) Widget'a dokununca uygulama açılmalı
+adb shell input keyevent KEYCODE_HOME
+sleep 2
+next_page
+adb shell input tap 540 560
+sleep 5
+shot widget_tap_opens_app
+adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" > "$OUT/resumed_after_tap.txt" 2>&1 || true
+
+# 7) Kullanıcıya gidecek sürüm (release) eskisinin üzerine kurulur; widget'lar yerinde kalmalı
+adb install -r dist/GununKelimesi.apk && log "release installed"
+sleep 4
+adb shell input keyevent KEYCODE_HOME
+sleep 2
+next_page; shot home_p2_after_release_install
+adb shell am start -W -n $PKG/.MainActivity > /dev/null
+sleep 6
+shot app_release
+
+# 8) Kayıtlar
 adb shell dumpsys alarm | grep -B3 -A10 "$PKG" > "$OUT/alarm.txt" 2>&1 || true
 adb shell dumpsys appwidget > "$OUT/appwidget.txt" 2>&1 || true
 adb logcat -d > "$OUT/logcat_full.txt" 2>&1 || true
