@@ -44,7 +44,8 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         });
         web.loadUrl("file:///android_asset/index.html");
         tts = new TextToSpeech(this, this);
-        WordWidget.updateAll(this);
+        // Widget'ları tazele (sayfa çizildikten sonra; ilk ölçüm biraz sürebilir)
+        web.postDelayed(() -> WordWidget.updateAll(getApplicationContext()), 1500);
     }
 
     @Override

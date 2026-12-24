@@ -153,27 +153,74 @@ public abstract class WordWidget extends AppWidgetProvider {
         }
     }
 
-    /** w×h dp alana, o günün metniyle taşmadan sığan en zengin görünüm. */
+    /**
+     * Ölçüm için "uzunca bir gün": metinlerin %90'ı bundan kısa. Görünüm hem buna hem günün üç örneğine
+     * göre seçilir; böylece aynı boyuttaki widget hep aynı düzende kalır, gün içinde de değişmez.
+     */
+    static final Words.Entry REF = new Words.Entry();
+
+    static {
+        REF.word = "cut corners";
+        REF.pos = "idm";
+        REF.pron = "kat KOR-nırz";
+        REF.meaning = "pazarlık etmek, müzakere etmek";
+        String[] ex = {"Saving a little every month pays off *in the long run*.", "Araba kullanmayı öğrenmek benim için gerçek bir zorluktu."};
+        REF.examples = new String[][]{ex, ex, ex};
+    }
+
+    /** w×h dp alana sığan en zengin görünüm (sonuç gün ve boyut başına saklanır). */
     static Chosen choose(Context ctx, float wDp, float hDp, Calendar date, int slot, int part) throws Exception {
+        return choose(ctx, wDp, hDp, date, slot, part, true);
+    }
+
+    static Chosen choose(Context ctx, float wDp, float hDp, Calendar date, int slot, int part, boolean useCache) throws Exception {
+        Words.Entry e = Words.at(ctx, slot);
+        int total = Words.count(ctx);
+        Words.Entry y = Words.at(ctx, (slot - 1 + total) % total);
+        int idx = part % e.examples.length;
+        DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
+        String key = String.format(java.util.Locale.ROOT, "%.0fx%.0f@%.2f/%.3f", wDp, hDp, fontScale(ctx), dm.density);
+        android.content.SharedPreferences sp = ctx.getSharedPreferences("widget_layout", Context.MODE_PRIVATE);
+        long installed = 0;
+        try {
+            installed = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).lastUpdateTime;
+        } catch (Exception ignored) {
+            // yoksa yalnızca güne göre
+        }
+        String day = slot + ":" + installed; // yeni gün ya da yeni sürüm → yeniden ölç
+        int type = -1;
+        if (useCache) {
+            if (!day.equals(sp.getString("day", ""))) sp.edit().clear().putString("day", day).apply();
+            type = sp.getInt(key, -1);
+        }
+        if (type < 0 || type >= LAYOUT.length) {
+            type = pick(ctx, wDp, hDp, date, e, y);
+            if (useCache) sp.edit().putInt(key, type).apply();
+        }
+        return new Chosen(type, build(ctx, type, date, e, idx, y));
+    }
+
+    static int pick(Context ctx, float wDp, float hDp, Calendar date, Words.Entry e, Words.Entry y) {
         DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
         int wPx = Math.max(1, Math.round(wDp * dm.density));
         int hPx = Math.round((hDp - 2) * dm.density); // 2 dp pay
         int[] order = wDp >= 230 ? WIDE_ORDER : NARROW_ORDER;
-        RemoteViews rv = null;
-        int type = S1;
         for (int t : order) {
-            type = t;
-            rv = build(ctx, t, date, slot, part);
             try {
-                if (naturalHeight(ctx, rv, wPx) <= hPx) break;
-            } catch (Exception e) {
-                // ölçülemezse en kötü durum eşiğine göre karar ver
-                int fb = -1;
-                for (int i = 0; i < FALLBACK.length; i++) if (FALLBACK[i] == t) fb = i;
-                if (fb >= 0 && wDp >= MIN[fb][0] && hDp >= MIN[fb][1] * fontScale(ctx)) break;
+                if (naturalHeight(ctx, build(ctx, t, date, REF, 0, y), wPx) > hPx) continue;
+                int n = e.examples.length;
+                int starts = (EX_COUNT[t] == 0 || EX_COUNT[t] >= n) ? 1 : n;
+                boolean ok = true;
+                for (int k = 0; k < starts && ok; k++) ok = naturalHeight(ctx, build(ctx, t, date, e, k, y), wPx) <= hPx;
+                if (ok) return t;
+            } catch (Exception ex) {
+                // ölçülemezse en kötü metne göre hesaplanmış eşiklerle karar ver
+                for (int i = 0; i < FALLBACK.length; i++) {
+                    if (FALLBACK[i] == t && wDp >= MIN[i][0] && hDp >= MIN[i][1] * fontScale(ctx)) return t;
+                }
             }
         }
-        return new Chosen(type, rv);
+        return order[order.length - 1];
     }
 
     /** Görünümü bu süreçte kurup verilen genişlikte ölçer: içeriğin gerçekte istediği yükseklik (px). */
@@ -189,8 +236,12 @@ public abstract class WordWidget extends AppWidgetProvider {
 
     static RemoteViews build(Context ctx, int type, Calendar date, int slot, int part) throws Exception {
         Words.Entry e = Words.at(ctx, slot);
+        int total = Words.count(ctx);
+        return build(ctx, type, date, e, part % e.examples.length, Words.at(ctx, (slot - 1 + total) % total));
+    }
+
+    static RemoteViews build(Context ctx, int type, Calendar date, Words.Entry e, int idx, Words.Entry y) {
         int n = e.examples.length;
-        int idx = part % n;
         RemoteViews rv = new RemoteViews(ctx.getPackageName(), LAYOUT[type]);
         rv.setTextViewText(R.id.word, e.word);
         // Dar widget'ta deyimler ("once in a blue moon") çok küçülmesin: iki satıra inebilsin
@@ -208,8 +259,6 @@ public abstract class WordWidget extends AppWidgetProvider {
             if (EX_TR[type]) rv.setTextViewText(TR_IDS[k], x[1]);
         }
         if (YESTERDAY[type]) {
-            int total = Words.count(ctx);
-            Words.Entry y = Words.at(ctx, (slot - 1 + total) % total);
             SpannableStringBuilder foot = new SpannableStringBuilder("Dün:  ");
             foot.setSpan(new StyleSpan(Typeface.BOLD), 0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             foot.append(y.word).append(" — ").append(Words.firstMeaning(y.meaning));

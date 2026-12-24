@@ -54,7 +54,7 @@ public class WidgetPreviewActivity extends Activity {
             col.addView(t);
             FrameLayout box = new FrameLayout(this);
             try {
-                WordWidget.Chosen c = WordWidget.choose(this, w, h, now, slot, part);
+                WordWidget.Chosen c = WordWidget.choose(this, w, h, now, slot, part, false);
                 t.setText(w + "×" + h + " dp → " + WordWidget.NAMES[c.type] + (fs != 1f ? "  (yazı ×" + fs + ")" : ""));
                 box.addView(c.views.apply(getApplicationContext(), box)); // başlatıcıyla aynı tema
             } catch (Exception e) {
