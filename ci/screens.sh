@@ -62,8 +62,10 @@ preview prev_light_b "176x222,368x223"
 preview prev_light_c "368x340,276x338"
 preview prev_light_d "368x456"
 preview prev_long_word "130x220,176x222,368x223" 59 0
-preview prev_long_example "276x220,368x223,276x338" 229 0
+preview prev_long_example_a "276x220,368x223" 229 0
+preview prev_long_example_b "276x338,130x220" 229 0
 preview prev_long_meaning "176x222,368x340" 102 0
+preview prev_long_single "130x220,176x222" 70 0
 adb shell settings put system font_scale 1.3
 sleep 2
 preview prev_font130_a "176x222,368x223"

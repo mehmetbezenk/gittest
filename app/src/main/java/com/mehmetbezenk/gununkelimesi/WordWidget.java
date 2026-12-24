@@ -178,8 +178,10 @@ public abstract class WordWidget extends AppWidgetProvider {
 
     /** Görünümü bu süreçte kurup verilen genişlikte ölçer: içeriğin gerçekte istediği yükseklik (px). */
     static int naturalHeight(Context ctx, RemoteViews rv, int wPx) {
-        FrameLayout parent = new FrameLayout(ctx);
-        View v = rv.apply(ctx, parent);
+        // Uygulama bağlamı: başlatıcının widget'ı çizerken kullandığı varsayılan temayla aynı
+        Context app = ctx.getApplicationContext();
+        FrameLayout parent = new FrameLayout(app);
+        View v = rv.apply(app, parent);
         v.measure(View.MeasureSpec.makeMeasureSpec(wPx, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         return v.getMeasuredHeight();
@@ -191,6 +193,10 @@ public abstract class WordWidget extends AppWidgetProvider {
         int idx = part % n;
         RemoteViews rv = new RemoteViews(ctx.getPackageName(), LAYOUT[type]);
         rv.setTextViewText(R.id.word, e.word);
+        // Dar widget'ta deyimler ("once in a blue moon") çok küçülmesin: iki satıra inebilsin
+        if ((type == SMALL || type == SMALL_BIG || type == SMALL_TR) && e.word.indexOf(' ') > 0) {
+            rv.setInt(R.id.word, "setMaxLines", 2);
+        }
         rv.setTextViewText(R.id.meaning, e.meaning);
         if (DATE[type] == 1) rv.setTextViewText(R.id.date, Words.dateShortUp(date));
         if (DATE[type] == 2) rv.setTextViewText(R.id.date, Words.dateLong(date));

@@ -8,7 +8,7 @@
     android:minResizeHeight="40dp"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="10800000"
-    android:initialLayout="@layout/widget_small"
-    android:previewLayout="@layout/widget_small"
+    android:initialLayout="@layout/widget_small_big"
+    android:previewLayout="@layout/widget_small_big"
     android:description="@string/widget_desc"
     android:widgetCategory="home_screen" />
