@@ -8,7 +8,6 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Log;
 import android.util.TypedValue;
-import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -48,18 +47,18 @@ public class WidgetPreviewActivity extends Activity {
         for (String spec : sizes.split(",")) {
             String[] p = spec.trim().split("x");
             int w = Integer.parseInt(p[0]), h = Integer.parseInt(p[1]);
-            int type = WordWidget.pickType(w, h, fs);
             TextView t = new TextView(this);
-            t.setText(w + "×" + h + " dp → " + WordWidget.NAMES[type] + (fs != 1f ? "  (yazı ×" + fs + ")" : ""));
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             t.setTextColor(dark ? Color.LTGRAY : Color.DKGRAY);
             t.setPadding(0, dp(10), 0, dp(4));
             col.addView(t);
             FrameLayout box = new FrameLayout(this);
             try {
-                View v = WordWidget.build(this, type, now, slot, part).apply(this, box);
-                box.addView(v);
+                WordWidget.Chosen c = WordWidget.choose(this, w, h, now, slot, part);
+                t.setText(w + "×" + h + " dp → " + WordWidget.NAMES[c.type] + (fs != 1f ? "  (yazı ×" + fs + ")" : ""));
+                box.addView(c.views.apply(this, box));
             } catch (Exception e) {
+                t.setText(w + "×" + h + " dp → HATA");
                 TextView err = new TextView(this);
                 err.setText("HATA: " + e);
                 box.addView(err);

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Örnek metinler yalnızca widget seçicideki önizleme içindir; gerçek metni WordWidget yazar. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    style="@style/W.Root"
+    android:paddingLeft="14dp"
+    android:paddingTop="13dp"
+    android:paddingRight="14dp"
+    android:paddingBottom="13dp">
+    <TextView android:id="@+id/date" style="@style/W.Label" android:textSize="10sp" android:text="24 ARALIK" android:textColor="@color/w_en" android:letterSpacing="0.06" />
+    <TextView android:id="@+id/word" style="@style/W.Word" android:layout_height="34dp" android:autoSizeMaxTextSize="25sp" android:text="curious" android:layout_marginTop="2dp" />
+    <TextView android:id="@+id/pron" style="@style/W.Pron" android:textSize="11sp" android:text="KYU-ri-ıs" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+    <TextView android:id="@+id/example" style="@style/W.En" android:textSize="13sp" android:text="“Children are naturally curious about everything around them.”" android:maxLines="4" android:layout_marginTop="6dp" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+    <TextView android:id="@+id/meaning" style="@style/W.Meaning" android:textSize="12.5sp" android:text="meraklı" android:maxLines="2" android:layout_marginTop="6dp" />
+</LinearLayout>

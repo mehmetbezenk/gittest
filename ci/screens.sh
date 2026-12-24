@@ -43,10 +43,10 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 sleep 2
 adb logcat -c
 
-# 1) Uygulama, açık tema
+# 1) Uygulama, açık tema (ilk açılışta WebView geç hazırlanıyor: bekle)
 night no
 adb shell am start -W -n $PKG/.MainActivity > /dev/null
-sleep 5
+sleep 10
 shot app_light_1
 adb shell input swipe 540 1900 540 500 600
 sleep 2
@@ -55,17 +55,19 @@ adb shell input swipe 540 1900 540 500 600
 sleep 2
 shot app_light_3
 
-# 2) Widget görünümleri (sistemin seçeceği görünüm, gerçek dp boyutlarında)
+# 2) Widget görünümleri: verilen dp boyutunda seçilen görünüm
+#    a: Android belgesindeki 4×1, 2×2, 4×2   b: Pixel 6'daki 2×2, 4×2   c/d: Pixel 6'daki 4×3, 4×4
 preview prev_light_a "276x102,130x220,276x220"
-preview prev_light_b "276x338,130x102,276x52"
-preview prev_light_c "276x456,349x220"
-preview prev_light_d "380x250,380x390"
-preview prev_long_word "130x220,276x220,276x102" 59 0
-preview prev_long_example "276x220,276x338" 229 0
-preview prev_long_meaning "130x220,276x338,276x456" 102 0
+preview prev_light_b "176x222,368x223"
+preview prev_light_c "368x340,276x338"
+preview prev_light_d "368x456"
+preview prev_long_word "130x220,176x222,368x223" 59 0
+preview prev_long_example "276x220,368x223,276x338" 229 0
+preview prev_long_meaning "176x222,368x340" 102 0
 adb shell settings put system font_scale 1.3
 sleep 2
-preview prev_font130 "130x220,276x220,276x338"
+preview prev_font130_a "176x222,368x223"
+preview prev_font130_b "368x340"
 adb shell settings put system font_scale 1.0
 sleep 2
 
@@ -74,29 +76,26 @@ night yes
 adb shell am start -W --activity-clear-task -n $PKG/.MainActivity > /dev/null
 sleep 5
 shot app_dark_1
-preview prev_dark_a "276x102,130x220,276x220"
-preview prev_dark_b "276x338,276x456"
+preview prev_dark_a "176x222,368x223"
+preview prev_dark_b "368x456"
 
 # 4) Gerçek ana ekran: telefonun "ana ekrana ekle" penceresiyle widget ekle
 night no
 adb shell input keyevent KEYCODE_HOME
 sleep 3
-shot home_before
 pin medium
-shot home_medium
 pin small
-shot home_small_medium
 pin large
-shot home_large
-adb shell input swipe 900 1200 150 1200 400
+next_page() { adb shell input swipe 900 1200 150 1200 400; sleep 2; }
+adb shell input keyevent KEYCODE_HOME
 sleep 2
-shot home_page2
-adb shell input swipe 150 1200 900 1200 400
-sleep 2
+next_page; shot home_p2_light
+next_page; shot home_p3_light
 night yes
 adb shell input keyevent KEYCODE_HOME
-sleep 4
-shot home_dark
+sleep 3
+next_page; shot home_p2_dark
+next_page; shot home_p3_dark
 night no
 adb shell input keyevent KEYCODE_HOME
 sleep 3
@@ -108,8 +107,8 @@ T_MS=$(python3 -c "import datetime,sys; d=datetime.datetime.strptime(sys.argv[1]
 adb shell cmd alarm set-time "$T_MS" || (adb root && sleep 3 && adb shell "date @$((T_MS/1000))")
 sleep 8
 adb shell input keyevent KEYCODE_HOME
-sleep 3
-shot home_after_time_change
+sleep 2
+next_page; shot home_p2_tomorrow
 adb shell date
 
 # 6) Kayıtlar

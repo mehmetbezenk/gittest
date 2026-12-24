@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Örnek metinler yalnızca widget seçicideki önizleme içindir; gerçek metni WordWidget yazar. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    style="@style/W.Root"
+    android:paddingLeft="18dp"
+    android:paddingTop="14dp"
+    android:paddingRight="18dp"
+    android:paddingBottom="14dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView style="@style/W.Label" android:layout_width="wrap_content" android:textColor="@color/w_en" android:letterSpacing="0.08" android:textSize="10.5sp" android:text="GÜNÜN KELİMESİ" />
+        <TextView android:id="@+id/date" style="@style/W.Date" android:layout_marginLeft="8dp" android:textSize="10.5sp" android:text="24 Aralık Perşembe" />
+    </LinearLayout>
+    <TextView android:id="@+id/word" style="@style/W.Word" android:layout_height="40dp" android:autoSizeMaxTextSize="29sp" android:text="curious" android:layout_marginTop="4dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="1dp">
+        <TextView android:id="@+id/pron" style="@style/W.Pron" android:layout_width="wrap_content" android:textSize="13sp" android:text="KYU-ri-ıs" />
+        <TextView android:id="@+id/pos" style="@style/W.Chip" android:layout_marginLeft="8dp" android:textSize="10sp" android:text="sıfat" />
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+    <TextView android:id="@+id/example" style="@style/W.En" android:textSize="15.5sp" android:text="“Children are naturally curious about everything around them.”" android:maxLines="3" android:layout_marginTop="8dp" />
+    <TextView android:id="@+id/example_tr" style="@style/W.Tr" android:textSize="12.5sp" android:text="Çocuklar doğaları gereği etraflarındaki her şeyi merak eder." android:maxLines="2" android:layout_marginTop="3dp" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+    <TextView android:id="@+id/meaning" style="@style/W.Meaning" android:textSize="14.5sp" android:text="meraklı" android:maxLines="2" android:layout_marginTop="6dp" />
+</LinearLayout>

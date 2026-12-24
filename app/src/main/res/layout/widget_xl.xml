@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Örnek metinler yalnızca widget seçicideki önizleme içindir; gerçek metni WordWidget yazar. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     style="@style/W.Root"
@@ -15,14 +16,15 @@
         <TextView android:id="@+id/pron" style="@style/W.Pron" android:layout_width="wrap_content" android:textSize="13sp" android:text="KYU-ri-ıs" />
         <TextView android:id="@+id/pos" style="@style/W.Chip" android:layout_marginLeft="8dp" android:textSize="10sp" android:text="sıfat" />
     </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
     <TextView style="@style/W.Label" android:textSize="9.5sp" android:text="ÖRNEK CÜMLELER" android:layout_marginTop="10dp" />
     <TextView android:id="@+id/example" style="@style/W.En" android:textSize="15sp" android:text="“Children are naturally curious about everything around them.”" android:maxLines="3" android:layout_marginTop="4dp" />
     <TextView android:id="@+id/example_tr" style="@style/W.Tr" android:textSize="12.5sp" android:text="Çocuklar doğaları gereği etraflarındaki her şeyi merak eder." android:maxLines="2" android:layout_marginTop="2dp" />
     <TextView android:id="@+id/example2" style="@style/W.En" android:textSize="15sp" android:text="“I’m curious about what happened at the party.”" android:maxLines="3" android:layout_marginTop="8dp" />
     <TextView android:id="@+id/example2_tr" style="@style/W.Tr" android:textSize="12.5sp" android:text="Partide ne olduğunu merak ediyorum." android:maxLines="2" android:layout_marginTop="2dp" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
     <TextView style="@style/W.Label" android:textSize="9.5sp" android:text="TÜRKÇESİ" android:textColor="@color/w_tr" android:layout_marginTop="10dp" />
     <TextView android:id="@+id/meaning" style="@style/W.Meaning" android:textSize="15sp" android:text="meraklı" android:maxLines="2" android:layout_marginTop="2dp" />
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
     <TextView android:id="@+id/yesterday" style="@style/W.Tr" android:textSize="11sp" android:text="Dün:  decorate — süslemek" android:maxLines="1" android:layout_marginTop="6dp" />
-
 </LinearLayout>

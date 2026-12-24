@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Widget yazı stilleri. Yükseklik hesapları WordWidget.MIN içinde; boyut değişirse orası da güncellenmeli. -->
+    <!-- Widget yazı stilleri. Hangi görünümün sığdığını WordWidget, görünümü gerçek boyutta ölçerek seçer. -->
     <style name="W">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -18,7 +18,7 @@
         <item name="android:textStyle">bold</item>
         <item name="android:maxLines">1</item>
         <item name="android:autoSizeTextType">uniform</item>
-        <item name="android:autoSizeMinTextSize">11sp</item>
+        <item name="android:autoSizeMinTextSize">9sp</item>
         <item name="android:autoSizeStepGranularity">1sp</item>
         <item name="android:gravity">center_vertical|start</item>
     </style>

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Örnek metinler yalnızca widget seçicideki önizleme içindir; gerçek metni WordWidget yazar. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     style="@style/W.Root"
@@ -9,5 +10,4 @@
     android:paddingBottom="5dp">
     <TextView android:id="@+id/word" style="@style/W.Word" android:layout_height="26dp" android:autoSizeMaxTextSize="19sp" android:text="curious" />
     <TextView android:id="@+id/meaning" style="@style/W.Meaning" android:textSize="12.5sp" android:text="meraklı" android:maxLines="1" />
-
 </LinearLayout>

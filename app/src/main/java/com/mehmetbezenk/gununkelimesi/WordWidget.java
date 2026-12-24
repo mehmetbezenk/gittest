@@ -13,8 +13,11 @@ import android.os.Bundle;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.StyleSpan;
+import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.SizeF;
+import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.RemoteViews;
 
 import java.util.ArrayList;
@@ -25,16 +28,36 @@ import java.util.Map;
 
 /**
  * Ana ekran widget'ı. Her gün yeni kelime; günün her 8 saatlik diliminde (00, 08, 16) başka örnek cümle.
- * Üç sağlayıcı (küçük, orta, büyük) aynı kodu kullanır; görünüm widget'ın gerçek boyutuna göre seçilir.
+ * Üç sağlayıcı (küçük, orta, büyük) aynı kodu kullanır. Widget'ın gerçek boyutu için görünümler
+ * zenginden sadeye denenir; o günün metniyle ölçülüp sığan ilk görünüm seçilir.
  */
 public abstract class WordWidget extends AppWidgetProvider {
-    static final int S1 = 0, S2 = 1, SMALL = 2, MEDIUM = 3, LARGE = 4, XL = 5;
-    static final String[] NAMES = {"S1", "S2", "SMALL", "MEDIUM", "LARGE", "XL"};
-    /** Her görünümün taşmadan sığdığı en küçük boyut (dp genişlik, dp yükseklik; yazı boyutu %100 iken). */
+    static final int S1 = 0, S2 = 1, SMALL = 2, MEDIUM = 3, LARGE = 4, XL = 5, SMALL_BIG = 6, SMALL_TR = 7, MEDIUM_BIG = 8, XL3 = 9;
+    static final String[] NAMES = {"S1", "S2", "SMALL", "MEDIUM", "LARGE", "XL", "SMALL_BIG", "SMALL_TR", "MEDIUM_BIG", "XL3"};
+    static final int[] LAYOUT = {R.layout.widget_s1, R.layout.widget_s2, R.layout.widget_small, R.layout.widget_medium,
+            R.layout.widget_large, R.layout.widget_xl, R.layout.widget_small_big, R.layout.widget_small_tr,
+            R.layout.widget_medium_big, R.layout.widget_xl3};
+    // Her görünümde hangi alanlar var
+    static final int[] EX_COUNT = {0, 1, 1, 1, 1, 2, 1, 1, 1, 3};
+    static final boolean[] EX_TR = {false, false, false, true, true, true, false, true, true, true};
+    static final int[] DATE = {0, 0, 1, 2, 2, 2, 1, 1, 2, 2}; // 0 yok, 1 "24 ARALIK", 2 "24 Aralık Perşembe"
+    static final boolean[] PRON = {false, true, true, true, true, true, true, true, true, true};
+    static final boolean[] POS = {false, false, false, true, true, true, false, false, true, true};
+    static final boolean[] YESTERDAY = {false, false, false, false, true, true, false, false, false, true};
+    static final int[] EX_IDS = {R.id.example, R.id.example2, R.id.example3};
+    static final int[] TR_IDS = {R.id.example_tr, R.id.example2_tr, R.id.example3_tr};
+
+    /** Denenme sırası (zenginden sadeye). Geniş: ≥ 230 dp. */
+    static final int[] WIDE_ORDER = {XL3, XL, LARGE, MEDIUM_BIG, MEDIUM, S2, S1};
+    static final int[] NARROW_ORDER = {SMALL_TR, SMALL_BIG, SMALL, S2, S1};
+
+    /** Başlatıcı boyut bildirmezse (Android 12+): sistemin seçeceği basamaklar, en kötü metne göre (dp, yazı %100). */
+    static final int[] FALLBACK = {S1, S2, SMALL, MEDIUM, LARGE, XL};
     static final float[][] MIN = {{100, 40}, {100, 92}, {100, 162}, {230, 177}, {230, 297}, {230, 398}};
+
     static final Class<?>[] PROVIDERS = {WidgetSmall.class, WidgetMedium.class, WidgetLarge.class};
     static final String ACTION_REFRESH = "com.mehmetbezenk.gununkelimesi.REFRESH";
-    private static final String TAG = "GununKelimesi";
+    static final String TAG = "GununKelimesi";
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
@@ -56,16 +79,10 @@ public abstract class WordWidget extends AppWidgetProvider {
         }
     }
 
-    static List<int[]> idsByProvider(Context ctx) {
-        AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
-        List<int[]> out = new ArrayList<>();
-        for (Class<?> c : PROVIDERS) out.add(mgr.getAppWidgetIds(new ComponentName(ctx, c)));
-        return out;
-    }
-
     static List<Integer> allIds(Context ctx) {
+        AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
         List<Integer> out = new ArrayList<>();
-        for (int[] ids : idsByProvider(ctx)) for (int id : ids) out.add(id);
+        for (Class<?> c : PROVIDERS) for (int id : mgr.getAppWidgetIds(new ComponentName(ctx, c))) out.add(id);
         return out;
     }
 
@@ -83,20 +100,42 @@ public abstract class WordWidget extends AppWidgetProvider {
         return fs > 0 ? fs : 1f;
     }
 
+    @SuppressWarnings("deprecation")
     static void update(Context ctx, AppWidgetManager mgr, int id, Calendar now) {
         try {
-            float fs = fontScale(ctx);
+            int slot = DayMath.slot(now), part = DayMath.partOfDay(now);
+            Bundle o = mgr.getAppWidgetOptions(id);
             RemoteViews rv;
             if (Build.VERSION.SDK_INT >= 31) {
-                // Android 12+: sistem, widget'ın o anki boyutuna en uygun görünümü kendisi seçer.
+                ArrayList<SizeF> sizes = o == null ? null : o.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES);
                 Map<SizeF, RemoteViews> map = new LinkedHashMap<>();
-                for (int t = 0; t < MIN.length; t++) map.put(new SizeF(MIN[t][0], MIN[t][1] * fs), build(ctx, t, now));
+                if (sizes != null && !sizes.isEmpty()) {
+                    // Başlatıcının bildirdiği her gerçek boyut (dikey, yatay…) için ölçülüp seçilmiş görünüm
+                    for (SizeF s : sizes) {
+                        if (map.size() >= 16 || map.containsKey(s)) continue;
+                        Chosen c = choose(ctx, s.getWidth(), s.getHeight(), now, slot, part);
+                        map.put(s, c.views);
+                        Log.i(TAG, "widget " + id + " " + s + " -> " + NAMES[c.type]);
+                    }
+                } else {
+                    float fs = fontScale(ctx);
+                    for (int i = 0; i < FALLBACK.length; i++) {
+                        map.put(new SizeF(MIN[i][0], MIN[i][1] * fs), build(ctx, FALLBACK[i], now, slot, part));
+                    }
+                    Log.i(TAG, "widget " + id + " no sizes, fallback map");
+                }
                 rv = new RemoteViews(map);
             } else {
-                Bundle o = mgr.getAppWidgetOptions(id);
-                int w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
-                int h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
-                rv = build(ctx, (w > 0 && h > 0) ? pickType(w, h, fs) : MEDIUM, now);
+                // Android 8–11: dikey konumdaki boyut
+                int w = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+                int h = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+                if (w <= 0 || h <= 0) {
+                    w = 250;
+                    h = 180;
+                }
+                Chosen c = choose(ctx, w, h, now, slot, part);
+                rv = c.views;
+                Log.i(TAG, "widget " + id + " " + w + "x" + h + " -> " + NAMES[c.type]);
             }
             mgr.updateAppWidget(id, rv);
         } catch (Exception e) {
@@ -104,80 +143,72 @@ public abstract class WordWidget extends AppWidgetProvider {
         }
     }
 
-    /** Android 12'nin seçim kuralının aynısı: sığanlar içinde boyuta en yakın olan; hiçbiri sığmazsa en küçüğü. */
-    static int pickType(float w, float h, float fs) {
-        int best = -1;
-        double bestD = Double.MAX_VALUE;
-        for (int t = 0; t < MIN.length; t++) {
-            float mw = MIN[t][0], mh = MIN[t][1] * fs;
-            if (Math.ceil(w + 0.01) >= mw && Math.ceil(h + 0.01) >= mh) {
-                double d = (w - mw) * (w - mw) + (h - mh) * (h - mh);
-                if (d < bestD) {
-                    bestD = d;
-                    best = t;
-                }
-            }
+    static final class Chosen {
+        final int type;
+        final RemoteViews views;
+
+        Chosen(int type, RemoteViews views) {
+            this.type = type;
+            this.views = views;
         }
-        return best < 0 ? S1 : best;
     }
 
-    static RemoteViews build(Context ctx, int type, Calendar now) throws Exception {
-        return build(ctx, type, now, DayMath.slot(now), DayMath.partOfDay(now));
+    /** w×h dp alana, o günün metniyle taşmadan sığan en zengin görünüm. */
+    static Chosen choose(Context ctx, float wDp, float hDp, Calendar date, int slot, int part) throws Exception {
+        DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
+        int wPx = Math.max(1, Math.round(wDp * dm.density));
+        int hPx = Math.round((hDp - 2) * dm.density); // 2 dp pay
+        int[] order = wDp >= 230 ? WIDE_ORDER : NARROW_ORDER;
+        RemoteViews rv = null;
+        int type = S1;
+        for (int t : order) {
+            type = t;
+            rv = build(ctx, t, date, slot, part);
+            try {
+                if (naturalHeight(ctx, rv, wPx) <= hPx) break;
+            } catch (Exception e) {
+                // ölçülemezse en kötü durum eşiğine göre karar ver
+                int fb = -1;
+                for (int i = 0; i < FALLBACK.length; i++) if (FALLBACK[i] == t) fb = i;
+                if (fb >= 0 && wDp >= MIN[fb][0] && hDp >= MIN[fb][1] * fontScale(ctx)) break;
+            }
+        }
+        return new Chosen(type, rv);
+    }
+
+    /** Görünümü bu süreçte kurup verilen genişlikte ölçer: içeriğin gerçekte istediği yükseklik (px). */
+    static int naturalHeight(Context ctx, RemoteViews rv, int wPx) {
+        FrameLayout parent = new FrameLayout(ctx);
+        View v = rv.apply(ctx, parent);
+        v.measure(View.MeasureSpec.makeMeasureSpec(wPx, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        return v.getMeasuredHeight();
     }
 
     static RemoteViews build(Context ctx, int type, Calendar date, int slot, int part) throws Exception {
         Words.Entry e = Words.at(ctx, slot);
         int n = e.examples.length;
         int idx = part % n;
-        String[] ex = e.examples[idx];
-        String pkg = ctx.getPackageName();
-        RemoteViews rv;
-        switch (type) {
-            case S1:
-                rv = new RemoteViews(pkg, R.layout.widget_s1);
-                break;
-            case S2:
-                rv = new RemoteViews(pkg, R.layout.widget_s2);
-                rv.setTextViewText(R.id.pron, e.pron);
-                rv.setTextViewText(R.id.example, Words.quoted(ex[0]));
-                break;
-            case SMALL:
-                rv = new RemoteViews(pkg, R.layout.widget_small);
-                rv.setTextViewText(R.id.date, Words.dateShortUp(date));
-                rv.setTextViewText(R.id.pron, e.pron);
-                rv.setTextViewText(R.id.example, Words.quoted(ex[0]));
-                break;
-            case MEDIUM:
-                rv = new RemoteViews(pkg, R.layout.widget_medium);
-                rv.setTextViewText(R.id.date, Words.dateLong(date));
-                rv.setTextViewText(R.id.pron, e.pron);
-                rv.setTextViewText(R.id.pos, Words.posTr(e.pos));
-                rv.setTextViewText(R.id.example, Words.quoted(ex[0]));
-                rv.setTextViewText(R.id.example_tr, ex[1]);
-                break;
-            default: {
-                rv = new RemoteViews(pkg, type == XL ? R.layout.widget_xl : R.layout.widget_large);
-                rv.setTextViewText(R.id.date, Words.dateLong(date));
-                rv.setTextViewText(R.id.pron, e.pron);
-                rv.setTextViewText(R.id.pos, Words.posTr(e.pos));
-                rv.setTextViewText(R.id.example, Words.quoted(ex[0]));
-                rv.setTextViewText(R.id.example_tr, ex[1]);
-                if (type == XL) {
-                    String[] ex2 = e.examples[(idx + 1) % n];
-                    rv.setTextViewText(R.id.example2, Words.quoted(ex2[0]));
-                    rv.setTextViewText(R.id.example2_tr, ex2[1]);
-                }
-                int total = Words.count(ctx);
-                Words.Entry y = Words.at(ctx, (slot - 1 + total) % total);
-                SpannableStringBuilder foot = new SpannableStringBuilder("Dün:  ");
-                foot.setSpan(new StyleSpan(Typeface.BOLD), 0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                foot.append(y.word).append(" — ").append(Words.firstMeaning(y.meaning));
-                rv.setTextViewText(R.id.yesterday, foot);
-                break;
-            }
-        }
+        RemoteViews rv = new RemoteViews(ctx.getPackageName(), LAYOUT[type]);
         rv.setTextViewText(R.id.word, e.word);
         rv.setTextViewText(R.id.meaning, e.meaning);
+        if (DATE[type] == 1) rv.setTextViewText(R.id.date, Words.dateShortUp(date));
+        if (DATE[type] == 2) rv.setTextViewText(R.id.date, Words.dateLong(date));
+        if (PRON[type]) rv.setTextViewText(R.id.pron, e.pron);
+        if (POS[type]) rv.setTextViewText(R.id.pos, Words.posTr(e.pos));
+        for (int k = 0; k < EX_COUNT[type] && k < n; k++) {
+            String[] x = e.examples[(idx + k) % n];
+            rv.setTextViewText(EX_IDS[k], Words.quoted(x[0]));
+            if (EX_TR[type]) rv.setTextViewText(TR_IDS[k], x[1]);
+        }
+        if (YESTERDAY[type]) {
+            int total = Words.count(ctx);
+            Words.Entry y = Words.at(ctx, (slot - 1 + total) % total);
+            SpannableStringBuilder foot = new SpannableStringBuilder("Dün:  ");
+            foot.setSpan(new StyleSpan(Typeface.BOLD), 0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            foot.append(y.word).append(" — ").append(Words.firstMeaning(y.meaning));
+            rv.setTextViewText(R.id.yesterday, foot);
+        }
         Intent open = new Intent(ctx, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pi = PendingIntent.getActivity(ctx, 1, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         rv.setOnClickPendingIntent(android.R.id.background, pi);
