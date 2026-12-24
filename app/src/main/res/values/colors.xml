@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_bg">#FFFCF5</color>
+    <color name="w_text">#1C1C1E</color>
+    <color name="w_sub">#6E6E73</color>
+    <color name="w_en">#2F5BD3</color>
+    <color name="w_tr">#C8102E</color>
+    <color name="w_chip">#1F2F5BD3</color>
+    <color name="page_bg">#F6F3EC</color>
+</resources>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Widget yazı stilleri. Yükseklik hesapları WordWidget.MIN içinde; boyut değişirse orası da güncellenmeli. -->
+    <style name="W">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textColor">@color/w_text</item>
+    </style>
+    <style name="W.Root">
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/widget_bg</item>
+    </style>
+    <style name="W.Word">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">11sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+        <item name="android:gravity">center_vertical|start</item>
+    </style>
+    <style name="W.Pron">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/w_sub</item>
+        <item name="android:maxLines">1</item>
+    </style>
+    <style name="W.En">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">italic</item>
+    </style>
+    <style name="W.Tr">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/w_sub</item>
+    </style>
+    <style name="W.Meaning">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/w_tr</item>
+    </style>
+    <style name="W.Label">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.1</item>
+        <item name="android:textColor">@color/w_sub</item>
+        <item name="android:maxLines">1</item>
+    </style>
+    <style name="W.Date">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/w_sub</item>
+        <item name="android:gravity">end</item>
+        <item name="android:maxLines">1</item>
+    </style>
+    <style name="W.Chip">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/w_en</item>
+        <item name="android:background">@drawable/chip_bg</item>
+        <item name="android:paddingLeft">6dp</item>
+        <item name="android:paddingRight">6dp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">2dp</item>
+        <item name="android:maxLines">1</item>
+    </style>
+</resources>

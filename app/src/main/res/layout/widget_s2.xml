@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    style="@style/W.Root"
+    android:gravity="center_vertical"
+    android:paddingLeft="14dp"
+    android:paddingTop="9dp"
+    android:paddingRight="14dp"
+    android:paddingBottom="9dp">
+    <TextView android:id="@+id/word" style="@style/W.Word" android:layout_height="26dp" android:autoSizeMaxTextSize="19sp" android:text="curious" />
+    <TextView android:id="@+id/pron" style="@style/W.Pron" android:textSize="10.5sp" android:text="KYU-ri-ıs" />
+    <TextView android:id="@+id/meaning" style="@style/W.Meaning" android:textSize="12.5sp" android:text="meraklı" android:maxLines="1" android:layout_marginTop="1dp" />
+    <TextView android:id="@+id/example" style="@style/W.En" android:textSize="11.5sp" android:text="“Children are naturally curious about everything around them.”" android:maxLines="1" android:layout_marginTop="3dp" />
+
+</LinearLayout>

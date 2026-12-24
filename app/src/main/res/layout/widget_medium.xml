@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    style="@style/W.Root"
+    android:paddingLeft="16dp"
+    android:paddingTop="13dp"
+    android:paddingRight="16dp"
+    android:paddingBottom="13dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView style="@style/W.Label" android:layout_width="wrap_content" android:textColor="@color/w_en" android:letterSpacing="0.08" android:textSize="9.5sp" android:text="GÜNÜN KELİMESİ" />
+        <TextView android:id="@+id/date" style="@style/W.Date" android:layout_marginLeft="8dp" android:textSize="9.5sp" android:text="24 Aralık Perşembe" />
+    </LinearLayout>
+    <TextView android:id="@+id/word" style="@style/W.Word" android:layout_height="33dp" android:autoSizeMaxTextSize="24sp" android:text="curious" android:layout_marginTop="3dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/pron" style="@style/W.Pron" android:layout_width="wrap_content" android:textSize="11.5sp" android:text="KYU-ri-ıs" />
+        <TextView android:id="@+id/pos" style="@style/W.Chip" android:layout_marginLeft="8dp" android:textSize="9sp" android:text="sıfat" />
+    </LinearLayout>
+    <TextView android:id="@+id/example" style="@style/W.En" android:textSize="13.5sp" android:text="“Children are naturally curious about everything around them.”" android:maxLines="2" android:layout_marginTop="5dp" />
+    <TextView android:id="@+id/example_tr" style="@style/W.Tr" android:textSize="11.5sp" android:text="Çocuklar doğaları gereği etraflarındaki her şeyi merak eder." android:maxLines="2" android:layout_marginTop="2dp" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+    <TextView android:id="@+id/meaning" style="@style/W.Meaning" android:textSize="12.5sp" android:text="meraklı" android:maxLines="1" android:layout_marginTop="4dp" />
+
+</LinearLayout>
