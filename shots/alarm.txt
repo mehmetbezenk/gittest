@@ -1,0 +1,19 @@
+      policyWhenElapsed: requester=+5h58m21s871ms app_standby=-6s745ms device_idle=-- battery_saver=-1m35s618ms tare=-1m35s618ms
+      whenElapsed=+5h58m21s871ms maxWhenElapsed=+6h51m54s494ms
+      listener=android.os.BinderProxy@e727a2a
+    RTC #28: Alarm{e73001b type 1 origWhen 1798214405000 whenElapsed 27185053 com.mehmetbezenk.gununkelimesi}
+      tag=*alarm*:com.mehmetbezenk.gununkelimesi.REFRESH
+      type=RTC origWhen=2026-12-25 16:00:05.000 window=+10m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+7h29m53s215ms app_standby=-11s453ms device_idle=-- battery_saver=-11s453ms tare=-11s453ms
+      whenElapsed=+7h29m53s215ms maxWhenElapsed=+7h39m53s215ms
+      operation=PendingIntent{e175b8: PendingIntentRecord{62d5f91 com.mehmetbezenk.gununkelimesi broadcastIntent}}
+    RTC #29: Alarm{f960ef6 type 1 origWhen 1798222735643 whenElapsed 35515696 com.google.android.apps.wallpaper}
+      tag=*alarm*:com.google.android.apps.wallpaper/com.android.wallpaper.module.DailyLoggingAlarmReceiver
+      type=RTC origWhen=2026-12-25 18:18:55.643 window=+18h0m0s0ms repeatInterval=86400000 count=0 flags=0x0
+      policyWhenElapsed: requester=+9h48m43s858ms app_standby=-1m23s858ms device_idle=-- battery_saver=-1m5s601ms tare=-1m23s859ms
+      whenElapsed=+9h48m43s858ms maxWhenElapsed=+1d3h48m43s858ms
+      operation=PendingIntent{3b782f7: PendingIntentRecord{1143564 com.google.android.apps.wallpaper broadcastIntent}}
+    ELAPSED_WAKEUP #30: Alarm{d3763cd type 2 origWhen 43232683 whenElapsed 43232683 com.google.android.networkstack}
+      tag=*walarm*:DhcpClient.wlan0.RENEW
+      type=ELAPSED_WAKEUP origWhen=+11h57m20s845ms window=0 exactAllowReason=listener repeatInterval=0 count=0 flags=0x9
+      policyWhenElapsed: requester=+11h57m20s845ms app_standby=-2m39s123ms device_idle=-- battery_saver=-- tare=-2m39s123ms
