@@ -1,0 +1,1 @@
+    topResumedActivity=ActivityRecord{7c24491 u0 com.mehmetbezenk.gununkelimesi/.MainActivity t14}
