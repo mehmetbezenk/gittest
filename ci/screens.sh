@@ -150,17 +150,18 @@ for n in ET.parse(sys.argv[1]).getroot().iter("node"):
 PY
 )
 log "note toggle at: $XY"
-[ -n "$XY" ] && adb shell input tap $XY
+[ -z "$XY" ] && XY="926 1149"  # WebView erişilebilirlik ağacı boşsa: ekran görüntüsündeki konum
+adb shell input tap $XY
 sleep 3
 shot app_note_switch
 adb shell svc power stayon false
-adb shell input keyevent KEYCODE_SLEEP
+adb shell input keyevent KEYCODE_POWER
 sleep 3
 adb shell input keyevent KEYCODE_WAKEUP
 sleep 4
 shot lockscreen_light
 night yes
-adb shell input keyevent KEYCODE_SLEEP
+adb shell input keyevent KEYCODE_POWER
 sleep 3
 adb shell input keyevent KEYCODE_WAKEUP
 sleep 4
