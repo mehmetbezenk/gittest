@@ -25,6 +25,11 @@ public class WidgetPreviewActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        if (getIntent().hasExtra("note")) {
+            LockNote.setEnabled(this, getIntent().getBooleanExtra("note", true));
+            finish();
+            return;
+        }
         String pin = getIntent().getStringExtra("pin");
         if (pin != null) {
             Class<?> c = "small".equals(pin) ? WidgetSmall.class : "large".equals(pin) ? WidgetLarge.class : WidgetMedium.class;

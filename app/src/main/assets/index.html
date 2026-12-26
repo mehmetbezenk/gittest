@@ -64,6 +64,16 @@ li .d{color:var(--sub);font-size:12px;white-space:nowrap}
 .pins button{border:0;background:var(--chip);color:var(--en);font:600 15px Roboto,system-ui,sans-serif;padding:12px 6px;border-radius:12px}
 .pins button small{display:block;font-weight:500;font-size:12px;opacity:.8;margin-top:2px}
 .pins button:active{opacity:.6}
+.sw{display:flex;align-items:center;gap:12px}
+.sw p{flex:1}
+.sw b{display:block;font-size:16px}
+.sw small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
+.tog{flex:none;width:52px;height:32px;border-radius:99px;border:0;background:var(--line);position:relative;padding:0}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .18s}
+.tog.on{background:var(--en)}
+.tog.on::after{left:23px}
+.warn{margin-top:10px;font-size:14px;color:var(--tr)}
+.warn button{border:0;background:none;color:var(--en);font:600 14px Roboto,system-ui,sans-serif;padding:0;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -86,6 +96,12 @@ li .d{color:var(--sub);font-size:12px;white-space:nowrap}
   <p class="hint">Kartı sağa-sola kaydırarak da gezinebilirsin.</p>
   <div class="label">SON 7 GÜN</div>
   <ul id="recent"></ul>
+  <div class="label">KİLİT EKRANI</div>
+  <div class="panel" id="notePanel">
+    <div class="sw"><p><b>Kilit ekranında göster</b><small>Günün kelimesi kilit ekranında sabit bir bildirim olarak durur; silinmez, her gün kendiliğinden değişir.</small></p><button id="noteTog" class="tog" aria-label="Kilit ekranında göster"></button></div>
+    <p id="noteWarn" class="warn" style="display:none">Telefon bu uygulamanın bildirimlerini engelliyor. <button id="noteFix">Bildirim ayarlarını aç</button></p>
+    <p class="steps">Samsung'da kilit ekranında görünmezse: Ayarlar › Bildirimler › <b>Kilit ekranı bildirimleri</b>'ni aç ve <b>Ayrıntılar</b>'ı seç.</p>
+  </div>
   <div class="label">ANA EKRAN WİDGET'I</div>
   <div class="panel">
     <p id="wstate">Kelimeyi her gün ana ekranında gör. Widget her gece yeni kelimeye, gün içinde de 08:00 ve 16:00'da yeni örnek cümleye geçer.</p>
@@ -227,17 +243,34 @@ li .d{color:var(--sub);font-size:12px;white-space:nowrap}
     $("pinNote").textContent = ok ? "" : "Telefonun bu kısayolu desteklemiyor; aşağıdaki adımlarla ekleyebilirsin.";
   });
 
+  // Kilit ekranı bildirimi
+  window.gkNote = function () {
+    var st = "off";
+    try { st = A && A.noteState ? A.noteState() : "off"; } catch (err) { st = "off"; }
+    if (!A || !A.noteState) { $("notePanel").style.display = "none"; return; }
+    $("noteTog").className = st === "off" ? "tog" : "tog on";
+    $("noteWarn").style.display = st === "blocked" ? "block" : "none";
+  };
+  $("noteTog").addEventListener("click", function () {
+    var on = $("noteTog").className.indexOf("on") < 0;
+    $("noteTog").className = on ? "tog on" : "tog";
+    try { A.setNote(on); } catch (err) {}
+  });
+  $("noteFix").addEventListener("click", function () { try { A.openSettings(); } catch (err) {} });
+
   // Uygulamaya geri dönülünce: gün değiştiyse bugüne geç, widget durumunu yenile
   window.gkResume = function () {
     var now = new Date();
     now.setHours(12, 0, 0, 0);
     if (now.getTime() !== base.getTime()) { setBase(); off = 0; buildRecent(); render(false); }
     widgetState();
+    gkNote();
   };
   window.gkToday = function () { if (off !== 0) { off = 0; render(false); } window.scrollTo(0, 0); };
 
   buildRecent();
   widgetState();
+  gkNote();
   render(false);
 })();
 </script>

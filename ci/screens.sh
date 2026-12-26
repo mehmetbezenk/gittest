@@ -132,6 +132,37 @@ adb shell am start -W -n $PKG/.MainActivity > /dev/null
 sleep 6
 shot app_release
 
+# 7b) Kilit ekranı bildirimi
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
+adb shell am start -W --activity-clear-task -n $PKG/.WidgetPreviewActivity --ez note true > /dev/null
+sleep 3
+adb shell am start -W -n $PKG/.MainActivity > /dev/null
+sleep 5
+adb shell input swipe 540 2000 540 300 500
+sleep 1
+adb shell input swipe 540 2000 540 300 500
+sleep 2
+shot app_note_switch
+adb shell input keyevent KEYCODE_SLEEP
+sleep 3
+adb shell input keyevent KEYCODE_WAKEUP
+sleep 4
+shot lockscreen_light
+night yes
+adb shell input keyevent KEYCODE_SLEEP
+sleep 3
+adb shell input keyevent KEYCODE_WAKEUP
+sleep 4
+shot lockscreen_dark
+night no
+adb shell wm dismiss-keyguard
+sleep 2
+adb shell cmd statusbar expand-notifications
+sleep 3
+shot shade_note
+adb shell cmd statusbar collapse
+adb shell dumpsys notification --noredact | grep -A3 "pkg=$PKG" > "$OUT/notification.txt" 2>&1 || true
+
 # 8) Kayıtlar
 adb shell dumpsys alarm | grep -B3 -A10 "$PKG" > "$OUT/alarm.txt" 2>&1 || true
 adb shell dumpsys appwidget > "$OUT/appwidget.txt" 2>&1 || true

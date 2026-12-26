@@ -73,7 +73,7 @@ public abstract class WordWidget extends AppWidgetProvider {
 
     @Override
     public void onDisabled(Context ctx) {
-        if (allIds(ctx).isEmpty()) {
+        if (allIds(ctx).isEmpty() && !LockNote.enabled(ctx)) {
             AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
             if (am != null) am.cancel(refreshIntent(ctx));
         }
@@ -92,7 +92,9 @@ public abstract class WordWidget extends AppWidgetProvider {
         Calendar now = Calendar.getInstance();
         List<Integer> ids = allIds(ctx);
         for (int id : ids) update(ctx, mgr, id, now);
-        if (!ids.isEmpty()) schedule(ctx);
+        boolean note = LockNote.enabled(ctx);
+        if (note) LockNote.post(ctx);
+        if (!ids.isEmpty() || note) schedule(ctx);
     }
 
     static float fontScale(Context ctx) {

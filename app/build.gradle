@@ -10,8 +10,8 @@ android {
         applicationId 'com.mehmetbezenk.gununkelimesi'
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
     }
 
     // Aynı anahtarla imzalanır; yeni sürüm eskisinin üzerine (kelimeler/widget'lar kaybolmadan) kurulur.

@@ -1,10 +1,14 @@
 package com.mehmetbezenk.gununkelimesi;
 
+import android.Manifest;
 import android.app.Activity;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
@@ -97,6 +101,33 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             });
         }
 
+        /** "on" açık ve görünüyor, "blocked" açık ama telefon bildirimi engelliyor, "off" kapalı */
+        @JavascriptInterface
+        public String noteState() {
+            if (!LockNote.enabled(MainActivity.this)) return "off";
+            return LockNote.allowed(MainActivity.this) ? "on" : "blocked";
+        }
+
+        @JavascriptInterface
+        public void setNote(boolean on) {
+            runOnUiThread(() -> {
+                if (on && Build.VERSION.SDK_INT >= 33
+                        && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    LockNote.setEnabled(MainActivity.this, true);
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
+                    return;
+                }
+                LockNote.setEnabled(MainActivity.this, on);
+                if (on && !LockNote.allowed(MainActivity.this)) openNoteSettings();
+                refreshNote();
+            });
+        }
+
+        @JavascriptInterface
+        public void openSettings() {
+            runOnUiThread(MainActivity.this::openNoteSettings);
+        }
+
         @JavascriptInterface
         public boolean canPin() {
             return AppWidgetManager.getInstance(MainActivity.this).isRequestPinAppWidgetSupported();
@@ -118,6 +149,28 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
                 return false;
             }
         }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(code, perms, results);
+        if (code == 7) {
+            LockNote.post(this);
+            refreshNote();
+        }
+    }
+
+    private void openNoteSettings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+        } catch (Exception ignored) {
+            // ayar ekranı yoksa sayfadaki uyarı kalır
+        }
+    }
+
+    private void refreshNote() {
+        if (web != null) web.evaluateJavascript("window.gkNote && gkNote()", null);
     }
 
     /** Uygulama açıkken widget'a dokunulursa bugünün kelimesine dön. */
