@@ -132,17 +132,28 @@ adb shell am start -W -n $PKG/.MainActivity > /dev/null
 sleep 6
 shot app_release
 
-# 7b) Kilit ekranı bildirimi
+# 7b) Kilit ekranı bildirimi (uygulamadaki düğmeye gerçekten dokunarak)
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
-adb shell am start -W --activity-clear-task -n $PKG/.WidgetPreviewActivity --ez note true > /dev/null
-sleep 3
 adb shell am start -W -n $PKG/.MainActivity > /dev/null
 sleep 5
 adb shell input swipe 540 2000 540 300 500
 sleep 1
 adb shell input swipe 540 2000 540 300 500
 sleep 2
+adb shell uiautomator dump /sdcard/ui2.xml > /dev/null 2>&1
+adb pull /sdcard/ui2.xml "$OUT/ui_note.xml" > /dev/null 2>&1
+XY=$(python3 - "$OUT/ui_note.xml" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+for n in ET.parse(sys.argv[1]).getroot().iter("node"):
+    if "Kilit ekranında göster" in ((n.get("content-desc") or "") + (n.get("text") or "")) and n.get("clickable") == "true":
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds"))); print((x1 + x2) // 2, (y1 + y2) // 2); break
+PY
+)
+log "note toggle at: $XY"
+[ -n "$XY" ] && adb shell input tap $XY
+sleep 3
 shot app_note_switch
+adb shell svc power stayon false
 adb shell input keyevent KEYCODE_SLEEP
 sleep 3
 adb shell input keyevent KEYCODE_WAKEUP
@@ -161,7 +172,7 @@ adb shell cmd statusbar expand-notifications
 sleep 3
 shot shade_note
 adb shell cmd statusbar collapse
-adb shell dumpsys notification --noredact | grep -A3 "pkg=$PKG" > "$OUT/notification.txt" 2>&1 || true
+adb shell dumpsys notification --noredact | grep -B2 -A12 "gununkelimesi" > "$OUT/notification.txt" 2>&1 || true
 
 # 8) Kayıtlar
 adb shell dumpsys alarm | grep -B3 -A10 "$PKG" > "$OUT/alarm.txt" 2>&1 || true
